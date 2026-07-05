@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Analysis History — ResumeAI Pro{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+    <div>
+      <h1 class="page-title mb-1">Analysis History</h1>
+      <p class="text-muted mb-0">All your past resume analyses in one place.</p>
+    </div>
+    <a href="{{ url_for('main.analyze_page') }}" class="btn btn-primary rounded-pill px-4">
+      <i class="bi bi-plus-circle me-2"></i>New Analysis
+    </a>
+  </div>
+
+  {% if analyses %}
+  <div class="row g-3">
+    {% for a in analyses %}
+    <div class="col-12">
+      <div class="history-card d-flex align-items-center gap-3 flex-wrap">
+
+        <!-- Score Badge -->
+        <div class="history-score-badge
+          {% if a.ats_score >= 75 %}score-high{% elif a.ats_score >= 50 %}score-mid{% else %}score-low{% endif %}">
+          {{ a.ats_score | int }}
+        </div>
+
+        <!-- Info -->
+        <div class="flex-grow-1">
+          <h6 class="mb-0 fw-700">{{ a.job_title or 'Untitled Analysis' }}</h6>
+          <div class="d-flex gap-3 mt-1 flex-wrap">
+            <small class="text-muted">
+              <i class="bi bi-file-earmark-pdf text-danger me-1"></i>
+              {{ a.resume_filename | truncate(30) }}
+            </small>
+            <small class="text-muted">
+              <i class="bi bi-calendar3 me-1"></i>
+              {{ a.created_at.strftime('%b %d, %Y · %I:%M %p') }}
+            </small>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('main.history_detail', analysis_id=a.id) }}"
+             class="btn btn-sm btn-outline-primary rounded-pill">
+            <i class="bi bi-eye me-1"></i>View
+          </a>
+          <form action="{{ url_for('main.delete_analysis', analysis_id=a.id) }}" method="POST"
+                onsubmit="return confirm('Delete this analysis?')">
+            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state text-center py-6">
+    <i class="bi bi-inbox empty-icon"></i>
+    <h4 class="mt-3 fw-700">No analyses yet</h4>
+    <p class="text-muted">Upload your first resume to get started.</p>
+    <a href="{{ url_for('main.analyze_page') }}" class="btn btn-primary rounded-pill px-4 mt-2">
+      <i class="bi bi-rocket-takeoff me-2"></i>Analyze My Resume
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

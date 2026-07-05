@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}ResumeAI Pro — AI-Powered ATS Score Checker{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ───────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-bg-grid"></div>
+  <div class="container py-5">
+    <div class="row align-items-center min-vh-80 py-5">
+      <div class="col-lg-6 mb-5 mb-lg-0">
+        <div class="hero-badge mb-3">
+          <i class="bi bi-lightning-charge-fill me-1"></i> AI-Powered · Free · Instant
+        </div>
+        <h1 class="hero-title">
+          Beat the ATS.<br>
+          <span class="text-gradient">Land the Interview.</span>
+        </h1>
+        <p class="hero-subtitle mt-3 mb-4">
+          Upload your resume and paste a job description. Our AI analyzes skill gaps,
+          calculates your ATS compatibility score, and gives you a personalized roadmap to get hired.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('main.analyze_page') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow">
+            <i class="bi bi-upload me-2"></i>Analyze My Resume
+          </a>
+          <a href="#how-it-works" class="btn btn-outline-light btn-lg rounded-pill px-4">
+            How it works
+          </a>
+        </div>
+        <div class="hero-stats mt-5 d-flex gap-4 flex-wrap">
+          <div class="stat-item">
+            <div class="stat-number">10K+</div>
+            <div class="stat-label">Resumes Analyzed</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number">200+</div>
+            <div class="stat-label">Skills Detected</div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <div class="stat-number">95%</div>
+            <div class="stat-label">Accuracy</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6 d-flex justify-content-center">
+        <div class="score-card-demo">
+          <div class="scd-header">
+            <span class="scd-filename"><i class="bi bi-file-earmark-pdf-fill text-danger me-2"></i>resume.pdf</span>
+            <span class="scd-badge badge bg-success">Score: 82</span>
+          </div>
+          <div class="scd-score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52" />
+              <circle class="ring-fill" cx="60" cy="60" r="52"
+                      stroke-dasharray="326.7" stroke-dashoffset="58.8" />
+              <text x="60" y="60" class="ring-score" dominant-baseline="middle" text-anchor="middle">82</text>
+              <text x="60" y="76" class="ring-label" dominant-baseline="middle" text-anchor="middle">ATS Score</text>
+            </svg>
+          </div>
+          <div class="scd-skills">
+            <div class="scd-skill-group mb-2">
+              <small class="text-success fw-600"><i class="bi bi-check2-circle me-1"></i>Matched</small>
+              <div class="d-flex flex-wrap gap-1 mt-1">
+                <span class="skill-pill matched">Python</span>
+                <span class="skill-pill matched">SQL</span>
+                <span class="skill-pill matched">Flask</span>
+                <span class="skill-pill matched">Git</span>
+              </div>
+            </div>
+            <div class="scd-skill-group">
+              <small class="text-danger fw-600"><i class="bi bi-x-circle me-1"></i>Missing</small>
+              <div class="d-flex flex-wrap gap-1 mt-1">
+                <span class="skill-pill missing">Docker</span>
+                <span class="skill-pill missing">AWS</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────────────────────── -->
+<section class="how-section py-6" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Simple Process</span>
+      <h2 class="section-title">Three steps to a stronger resume</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% set steps = [
+        ("bi-upload", "1", "Upload Resume", "Drop your PDF resume. We extract every word, skill and keyword with advanced NLP."),
+        ("bi-clipboard-data", "2", "Paste Job Description", "Copy-paste the JD from LinkedIn, Naukri, or any job board. No login needed."),
+        ("bi-graph-up-arrow", "3", "Get ATS Score", "Instant analysis: score, matched skills, skill gaps, courses, and actionable tips."),
+      ] %}
+      {% for icon, num, title, desc in steps %}
+      <div class="col-md-4">
+        <div class="step-card h-100">
+          <div class="step-number">{{ num }}</div>
+          <div class="step-icon"><i class="bi {{ icon }}"></i></div>
+          <h5 class="step-title mt-3">{{ title }}</h5>
+          <p class="step-desc text-muted">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Features Grid ──────────────────────────────────────────────────── -->
+<section class="features-section py-6 bg-dark-subtle">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow">Features</span>
+      <h2 class="section-title">Everything you need to optimize your resume</h2>
+    </div>
+    <div class="row g-4">
+      {% set features = [
+        ("bi-cpu", "NLP Skill Extraction", "200+ skills detected across programming, cloud, data science, frameworks and soft skills."),
+        ("bi-bar-chart-line", "Multi-Factor ATS Score", "Score based on skill match, text similarity, keyword density & section completeness."),
+        ("bi-lightbulb", "Smart Suggestions", "Personalized action items ranked by impact — not generic advice."),
+        ("bi-book", "Course Recommendations", "Curated free & paid courses from Coursera, freeCodeCamp, Kaggle & more."),
+        ("bi-clock-history", "Analysis History", "Every analysis saved — compare improvement over time."),
+        ("bi-shield-check", "Secure & Private", "Files processed server-side, never shared. UUID-randomized filenames."),
+      ] %}
+      {% for icon, title, desc in features %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="feature-card h-100">
+          <div class="feature-icon-wrap">
+            <i class="bi {{ icon }}"></i>
+          </div>
+          <h6 class="feature-title mt-3">{{ title }}</h6>
+          <p class="feature-desc text-muted small">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ────────────────────────────────────────────────────────────── -->
+<section class="cta-section py-6">
+  <div class="container text-center">
+    <h2 class="cta-title mb-3">Ready to beat the ATS?</h2>
+    <p class="text-muted mb-4">Join thousands of students who improved their resume score in minutes.</p>
+    <a href="{{ url_for('main.analyze_page') }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow-lg">
+      <i class="bi bi-rocket-takeoff me-2"></i>Analyze My Resume Now — Free
+    </a>
+  </div>
+</section>
+
+{% endblock %}

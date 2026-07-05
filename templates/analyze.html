@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Analyze Resume — ResumeAI Pro{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <div class="row justify-content-center mb-4">
+    <div class="col-lg-8 text-center">
+      <h1 class="page-title">Resume ATS Analyzer</h1>
+      <p class="text-muted">Upload your resume PDF and paste the job description. Get your ATS score instantly.</p>
+    </div>
+  </div>
+
+  <!-- ── Upload Form ─────────────────────────────────────────────────── -->
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="analyze-card">
+
+        <form id="analyzeForm" enctype="multipart/form-data">
+
+          <div class="row g-4">
+
+            <!-- Left: Resume Upload -->
+            <div class="col-md-6">
+              <label class="form-label fw-600">
+                <i class="bi bi-file-earmark-pdf text-danger me-2"></i>Upload Resume (PDF)
+              </label>
+              <div class="upload-zone" id="uploadZone">
+                <input type="file" id="resumeInput" name="resume" accept=".pdf" class="d-none" required/>
+                <div id="uploadPlaceholder" class="text-center">
+                  <i class="bi bi-cloud-arrow-up upload-icon"></i>
+                  <p class="mt-2 mb-1 fw-500">Drag & drop or click to upload</p>
+                  <small class="text-muted">PDF only · Max 5 MB</small>
+                </div>
+                <div id="uploadPreview" class="d-none text-center">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger" style="font-size:2.5rem"></i>
+                  <p class="mt-2 mb-0 fw-500" id="uploadFilename">resume.pdf</p>
+                  <small class="text-muted" id="uploadFilesize"></small>
+                  <button type="button" class="btn btn-sm btn-outline-danger mt-2" id="removeFile">
+                    <i class="bi bi-x me-1"></i>Remove
+                  </button>
+                </div>
+              </div>
+              <div class="invalid-feedback" id="resumeError"></div>
+
+              <!-- Optional job title -->
+              <div class="mt-3">
+                <label class="form-label fw-600">
+                  <i class="bi bi-briefcase me-2 text-primary"></i>Job Title <span class="text-muted fw-400">(optional)</span>
+                </label>
+                <input type="text" name="job_title" id="jobTitle" class="form-control"
+                       placeholder="e.g. Data Scientist, Backend Developer"/>
+              </div>
+            </div>
+
+            <!-- Right: JD Paste -->
+            <div class="col-md-6">
+              <label class="form-label fw-600">
+                <i class="bi bi-clipboard-text text-primary me-2"></i>Job Description
+              </label>
+              <textarea name="jd_text" id="jdText" class="form-control jd-textarea"
+                        placeholder="Paste the full job description here...&#10;&#10;Include responsibilities, requirements, and preferred skills for the best accuracy."
+                        required></textarea>
+              <div class="d-flex justify-content-between mt-1">
+                <small class="text-muted" id="jdCharCount">0 characters</small>
+                <small class="text-muted" id="jdSkillPreview"></small>
+              </div>
+            </div>
+
+          </div><!-- /row -->
+
+          <!-- Submit -->
+          <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 shadow" id="analyzeBtn">
+              <i class="bi bi-cpu me-2"></i>Analyze Now
+            </button>
+          </div>
+
+        </form><!-- /form -->
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="d-none">
+          <div class="loading-content text-center">
+            <div class="loading-spinner">
+              <div class="spinner-ring"></div>
+              <div class="spinner-brain"><i class="bi bi-cpu-fill"></i></div>
+            </div>
+            <p class="mt-3 fw-600" id="loadingMsg">Extracting text from PDF...</p>
+            <div class="loading-steps mt-3">
+              <div class="lstep active" id="ls1"><i class="bi bi-file-earmark-pdf me-2"></i>PDF Extraction</div>
+              <div class="lstep" id="ls2"><i class="bi bi-tag me-2"></i>Skill Detection</div>
+              <div class="lstep" id="ls3"><i class="bi bi-graph-up me-2"></i>ATS Scoring</div>
+              <div class="lstep" id="ls4"><i class="bi bi-lightbulb me-2"></i>Recommendations</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /analyze-card -->
+    </div>
+  </div>
+
+  <!-- ── Results Section ────────────────────────────────────────────── -->
+  <div id="resultsSection" class="d-none mt-5">
+
+    <!-- Score Header -->
+    <div class="row justify-content-center mb-4">
+      <div class="col-lg-10">
+        <div class="results-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div>
+            <h2 class="mb-1">Analysis Complete</h2>
+            <p class="text-muted mb-0" id="resultJobTitle">—</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm rounded-pill" onclick="window.print()">
+              <i class="bi bi-printer me-1"></i>Print
+            </button>
+            <a id="historyLink" class="btn btn-outline-primary btn-sm rounded-pill" href="{{ url_for('main.history') }}">
+              <i class="bi bi-clock-history me-1"></i>View History
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row justify-content-center g-4">
+      <div class="col-lg-10">
+        <div class="row g-4">
+
+          <!-- Score Card -->
+          <div class="col-md-4">
+            <div class="result-card score-result-card text-center h-100">
+              <p class="card-eyebrow mb-2">ATS Compatibility Score</p>
+              <div class="score-ring-wrap mx-auto">
+                <svg class="score-ring-svg" viewBox="0 0 140 140">
+                  <circle class="ring-track" cx="70" cy="70" r="60"/>
+                  <circle class="ring-progress" id="scoreRingProgress" cx="70" cy="70" r="60"
+                          stroke-dasharray="376.99" stroke-dashoffset="376.99"/>
+                  <text x="70" y="65" class="ring-score-text" dominant-baseline="middle" text-anchor="middle" id="scoreText">0</text>
+                  <text x="70" y="83" class="ring-sub-text" dominant-baseline="middle" text-anchor="middle">out of 100</text>
+                </svg>
+              </div>
+              <div class="score-badge-wrap mt-3">
+                <span class="badge fs-6 rounded-pill px-4 py-2" id="scoreBadge">—</span>
+              </div>
+              <!-- Breakdown -->
+              <div class="score-breakdown mt-4 text-start">
+                <p class="fw-600 mb-2 small">Score Breakdown</p>
+                <div id="breakdownItems"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills Card -->
+          <div class="col-md-8">
+            <div class="result-card h-100">
+              <ul class="nav nav-pills skill-tabs mb-3" id="skillTabs">
+                <li class="nav-item">
+                  <button class="nav-link active" data-tab="matched">
+                    <i class="bi bi-check2-circle text-success me-1"></i>
+                    Matched <span class="badge bg-success ms-1" id="matchedCount">0</span>
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-tab="missing">
+                    <i class="bi bi-x-circle text-danger me-1"></i>
+                    Missing <span class="badge bg-danger ms-1" id="missingCount">0</span>
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-tab="all">
+                    <i class="bi bi-collection me-1"></i>
+                    All Resume Skills <span class="badge bg-secondary ms-1" id="allCount">0</span>
+                  </button>
+                </li>
+              </ul>
+
+              <div id="matchedSkillsPane" class="skill-pane">
+                <p class="text-muted small mb-2">Skills found in both your resume and the job description:</p>
+                <div id="matchedSkillsContainer" class="skill-cloud"></div>
+              </div>
+              <div id="missingSkillsPane" class="skill-pane d-none">
+                <p class="text-muted small mb-2">JD skills missing from your resume — add these to boost your score:</p>
+                <div id="missingSkillsContainer" class="skill-cloud"></div>
+              </div>
+              <div id="allSkillsPane" class="skill-pane d-none">
+                <p class="text-muted small mb-2">All skills detected in your resume:</p>
+                <div id="allSkillsContainer" class="skill-cloud"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Suggestions Card -->
+          <div class="col-12">
+            <div class="result-card">
+              <h5 class="fw-700 mb-3">
+                <i class="bi bi-lightbulb-fill text-warning me-2"></i>
+                Actionable Suggestions to Improve Your Score
+              </h5>
+              <div id="suggestionsContainer"></div>
+            </div>
+          </div>
+
+          <!-- Courses Card -->
+          <div class="col-12">
+            <div class="result-card">
+              <h5 class="fw-700 mb-3">
+                <i class="bi bi-mortarboard-fill text-primary me-2"></i>
+                Recommended Courses for Missing Skills
+              </h5>
+              <div id="coursesContainer" class="row g-3"></div>
+            </div>
+          </div>
+
+        </div><!-- /inner row -->
+      </div>
+    </div>
+
+    <!-- Re-Analyze CTA -->
+    <div class="text-center mt-4">
+      <button class="btn btn-outline-primary rounded-pill px-4" onclick="resetForm()">
+        <i class="bi bi-arrow-counterclockwise me-2"></i>Analyze Another Resume
+      </button>
+    </div>
+
+  </div><!-- /resultsSection -->
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>
+{% endblock %}
